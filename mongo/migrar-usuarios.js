@@ -65,8 +65,8 @@ const auth = require('../auth');
             auth.CLAVE_TEMPORAL + '". El panel la hace cambiar al entrar.');
     }
     if (!process.env.SESSION_SECRET) {
-        console.log('\nOJO: falta SESSION_SECRET en el .env. Sin el, las sesiones se ' +
-            'cierran en cada reinicio del servidor.');
+        console.log('\nOJO: falta SESSION_SECRET en el .env. Sin el, el servidor ' +
+            'firma las sesiones con una clave guardada en Mongo (coleccion ajustes).');
     }
 
     await client.close();

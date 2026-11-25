@@ -122,24 +122,84 @@ function verificarClave(clave, guardado) {
 }
 
 /* --- El cookie firmado --------------------------------------------------
-   SESSION_SECRET sale del .env (en Azure, de Application settings). Si falta,
-   se genera uno al vuelo: el panel arranca igual y lo unico que se pierde es
-   que las sesiones no sobreviven a un reinicio ni se comparten entre
-   instancias. Preferimos eso a que el contenedor no levante por una variable
-   que nadie configuro todavia — pero se avisa fuerte en el log, porque en
-   Azure el sintoma seria "me saca cada rato" y no dice por que.              */
+   SESSION_SECRET sale del .env (en Azure, de Application settings), y es la
+   forma preferida. Si falta, la clave se guarda en Mongo (`ajustes`) y la
+   comparten todas las instancias y todos los reinicios.
+
+   Antes, sin la variable se generaba una clave al vuelo en cada proceso, y el
+   24/11/2026 eso dejo a todos afuera un dia entero: Azure atendia con mas de
+   una instancia (o reiniciaba), cada una firmaba con su propia clave y el
+   cookie que emitia una lo rechazaba la siguiente. El sintoma fue "entro y me
+   vuelve a sacar", sin ningun error que dijera por que.
+
+   Guardarla en Mongo casi no abre nada: quien puede escribir en la base ya se
+   puede dar cualquier modulo editando `usuarios`. La diferencia es quien solo
+   puede LEER la base, que con la clave podria fabricar un cookie. Por eso la
+   variable sigue siendo la forma preferida y el arranque avisa cuando falta.
+
+   Esto nunca tumba el arranque: si la lectura en Mongo falla, se vuelve a la
+   clave temporal de antes, con el aviso. Sesiones que se caen son preferibles
+   a un contenedor que no levanta.                                            */
+const AJUSTES = 'ajustes';
+const ID_SECRETO = 'secreto_sesion';
+
 let secretoCache = null;
+
+function secretoTemporal(motivo) {
+    console.warn('[auth] Falta SESSION_SECRET y ' + motivo + ': se genera uno ' +
+        'temporal. Las sesiones se cierran en cada reinicio y no sirven con mas ' +
+        'de una instancia. Ponlo en chatroom/.env o en Application settings.');
+    return crypto.randomBytes(48);
+}
+
+// Se llama UNA vez al arrancar, antes de atender peticiones (server.js,
+// connectDB). Necesita Mongo, y por eso no puede vivir dentro de secreto(),
+// que es sincrona porque la llama cada firma.
+async function asegurarSecreto() {
+    if (process.env.SESSION_SECRET) {
+        secretoCache = Buffer.from(process.env.SESSION_SECRET, 'utf8');
+        return { origen: 'env' };
+    }
+    try {
+        const col = db.collection(AJUSTES);
+        // $setOnInsert: la primera instancia que llega la crea y las demas -y
+        // los reinicios- leen esa misma, sin pisarla nunca.
+        const crear = { $setOnInsert: {
+            valor: crypto.randomBytes(48).toString('base64'),
+            creadoEn: new Date().toISOString()
+        } };
+        let doc;
+        try {
+            doc = await col.findOneAndUpdate({ _id: ID_SECRETO }, crear,
+                { upsert: true, returnDocument: 'after' });
+            doc = doc && doc.value !== undefined ? doc.value : doc;
+        } catch (err) {
+            // Dos instancias arrancando a la vez: las dos intentan insertar y
+            // una puede perder con E11000. La que pierde lee la de la otra.
+            if (err.code !== 11000) throw err;
+            doc = await col.findOne({ _id: ID_SECRETO });
+        }
+        const clave = Buffer.from(String((doc && doc.valor) || ''), 'base64');
+        if (clave.length < 32) throw new Error('la clave guardada en Mongo no sirve');
+
+        secretoCache = clave;
+        console.warn('[auth] Falta SESSION_SECRET: se usa la clave guardada en ' +
+            'Mongo (' + AJUSTES + '), compartida entre instancias. Ponla en ' +
+            'Application settings: es lo preferido.');
+        return { origen: 'mongo' };
+    } catch (err) {
+        secretoCache = secretoTemporal('no se pudo usar la de Mongo (' + err.message + ')');
+        return { origen: 'temporal' };
+    }
+}
 
 function secreto() {
     if (secretoCache) return secretoCache;
-    if (process.env.SESSION_SECRET) {
-        secretoCache = Buffer.from(process.env.SESSION_SECRET, 'utf8');
-    } else {
-        console.warn('[auth] Falta SESSION_SECRET: se genera uno temporal. ' +
-            'Las sesiones se cierran en cada reinicio y no sirven con mas de una ' +
-            'instancia. Ponlo en chatroom/.env o en Application settings.');
-        secretoCache = crypto.randomBytes(48);
-    }
+    // Solo pasa si alguien usa auth.js sin pasar por asegurarSecreto(), como
+    // un script suelto. El panel nunca llega aqui sin la clave resuelta.
+    secretoCache = process.env.SESSION_SECRET
+        ? Buffer.from(process.env.SESSION_SECRET, 'utf8')
+        : secretoTemporal('no se llamo asegurarSecreto()');
     return secretoCache;
 }
 
@@ -494,7 +554,7 @@ async function asegurarSemilla() {
 module.exports = {
     MODULOS, CLAVES_MODULOS, MODULO_ADMIN, CLAVE_TEMPORAL, USUARIOS_INICIALES,
     COOKIE, HORAS_SESION,
-    iniciar, asegurarSemilla,
+    iniciar, asegurarSecreto, asegurarSemilla,
     hashClave, verificarClave, validarClave,
     normalizarUsuario, normalizarNombre, normalizarModulos,
     buscar, listar, crear, actualizar, ponerClave, eliminar,

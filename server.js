@@ -35,6 +35,10 @@ async function connectDB() {
     // la puerta dependiera de el, esa caida dejaria a todos afuera.
     auth.iniciar(db);
     auditoria.iniciar(db);
+    // La clave con que se firman las sesiones, antes de atender a nadie. Sin
+    // SESSION_SECRET la lee de Mongo, para que todas las instancias firmen
+    // igual (ver auth.js).
+    await auth.asegurarSecreto();
     // Crea los cuatro usuarios SOLO si la coleccion esta vacia. Sin esto, un
     // despliegue nuevo en Azure -donde nadie corre los scripts de migracion-
     // quedaria con el panel cerrado y sin forma de abrirlo.
