@@ -7,6 +7,7 @@ const transportadoras = require('./transportadoras');
 const dashboard = require('./dashboard');
 const auth = require('./auth');
 const auditoria = require('./auditoria');
+const triaje = require('./triaje');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -183,16 +184,22 @@ async function loadTriaje(col) {
     try {
         const docs = await db.collection('triaje')
             .find({ coleccion: col },
-                  { projection: { chatId: 1, decision: 1, motivo: 1, candado: 1, evaluadoEn: 1, modo: 1 } })
+                  { projection: { chatId: 1, decision: 1, motivo: 1, candado: 1, evaluadoEn: 1,
+                                  aplicadoEn: 1, aplicado: 1, razon: 1 } })
             .toArray();
         for (const d of docs) {
             if (!d.chatId || d.decision === 'error') continue;
+            // `aplicado` y `razon` los escribe triaje.js al aplicar el veredicto
+            // (modo activo). Solo valen si son posteriores al veredicto: un
+            // veredicto nuevo todavía no se ha aplicado.
+            const vigente = d.aplicadoEn && d.evaluadoEn && d.aplicadoEn >= d.evaluadoEn;
             map[d.chatId] = {
                 decision: d.decision,
                 motivo: d.motivo || '',
                 candado: d.candado || '',
                 evaluadoEn: d.evaluadoEn || null,
-                modo: d.modo || null
+                aplicado: vigente ? (d.aplicado || null) : null,
+                razon: vigente ? (d.razon || null) : null
             };
         }
     } catch {}
@@ -658,16 +665,11 @@ app.post('/api/archive', auth.conModulo('conversaciones'), async (req, res) => {
         if (!ObjectId.isValid(id)) return res.status(400).json({ error: 'id invalido' });
 
         const archivar = archived !== false;
-        const result = await db.collection(collection).updateOne(
-            { _id: new ObjectId(id) },
-            archivar
-                // `archivadoPor` es el equivalente en Mongo de la columna
-                // `usuario` de las tablas de SQL: quien dejo la conversacion
-                // asi. Va como campo suelto con $set, igual que archivedAt, y
-                // por la misma razon (ver el comentario de la ruta).
-                ? { $set: { archivedAt: new Date().toISOString(), archivadoPor: req.usuario.usuario } }
-                : { $unset: { archivedAt: '', archivadoPor: '' } }
-        );
+        const result = archivar
+            ? await archivarConversacion({ collection, id, usuario: req.usuario.usuario })
+            : await db.collection(collection).updateOne(
+                { _id: new ObjectId(id) },
+                { $unset: { archivedAt: '', archivadoPor: '' } });
         if (!result.matchedCount) return res.status(404).json({ error: 'No encontrado' });
 
         auditoria.registrar(req, archivar ? 'chat.archivar' : 'chat.desarchivar',
@@ -1064,10 +1066,69 @@ app.get('/api/pipeline/etapas', auth.conModulo('pipeline'), (req, res) => {
     res.json(ETAPAS_PIPELINE);
 });
 
+// Mueve una tarjeta de etapa. Es la unica implementacion de la regla: la usan
+// POST /api/pipeline/mover y el triaje de leads (triaje.js), para que el
+// historial, `desde` y el sello de cierre queden igual sin importar quien
+// mueve. `condicion` se suma al filtro y se evalua al escribir: el triaje la
+// usa para no pisar una tarjeta que un asesor movio en el mismo instante.
+// `extraSet` agrega campos al mismo $set (el triaje escribe la nota). Devuelve
+// null si el documento ya no existe o ya no cumple la condicion.
+async function moverTarjeta({ collection, id, destino, anterior, usuario, condicion = {}, extraSet = null }) {
+    const ahora = new Date().toISOString();
+    const cambio = {
+        $set: {
+            'pipeline.etapa': destino.clave,
+            // `desde` se resella en cada movimiento porque es lo que responde
+            // "cuanto lleva parada aqui", la pregunta que se le hace a un embudo.
+            'pipeline.desde': ahora,
+            'pipeline.actualizadoEn': ahora,
+            'pipeline.por': usuario
+        },
+        // Acotado a los ultimos 50: el historial es para entender una
+        // negociacion, no un log, y este documento ya carga la memoria
+        // completa del bot.
+        $push: {
+            'pipeline.historial': {
+                // El usuario entra en cada entrada del historial y no solo
+                // en `pipeline.por`: ese campo dice quien la movio de
+                // ultimas, y lo que se quiere saber de una negociacion es
+                // quien la movio en CADA paso.
+                $each: [{ etapa: destino.clave, desde: anterior, en: ahora, usuario }],
+                $slice: -50
+            }
+        }
+    };
+    // El sello de cierre solo existe en las etapas terminales. Reabrir una
+    // tarjeta tiene que borrarlo: si no, quedaria cerrada y viva a la vez.
+    if (destino.terminal) cambio.$set['pipeline.cerradoEn'] = ahora;
+    else cambio.$unset = { 'pipeline.cerradoEn': '' };
+    if (extraSet) Object.assign(cambio.$set, extraSet);
+
+    // Se pide el documento ya actualizado y no se arma el historial a mano:
+    // los cierres dependen de la entrada ANTERIOR (sacar una tarjeta del
+    // carril a los dos minutos anula ese cierre), y solo la base sabe cual
+    // quedo de verdad si dos asesores movieron la tarjeta a la vez. Solo
+    // se trae `pipeline`: el documento carga la memoria entera del bot.
+    const actualizado = await db.collection(collection).findOneAndUpdate(
+        { _id: new ObjectId(id), ...condicion }, cambio,
+        { returnDocument: 'after', projection: { pipeline: 1 } });
+    return actualizado ? { ahora, actualizado } : null;
+}
+
+// Archiva una conversacion: una bandera en el documento, nunca un movimiento
+// (ver POST /api/archive). La usan esa ruta y el triaje de leads; `condicion`
+// funciona como en moverTarjeta.
+async function archivarConversacion({ collection, id, usuario, condicion = {} }) {
+    return db.collection(collection).updateOne(
+        { _id: new ObjectId(id), ...condicion },
+        // `archivadoPor` es el equivalente en Mongo de la columna `usuario` de
+        // las tablas de SQL: quien dejo la conversacion asi.
+        { $set: { archivedAt: new Date().toISOString(), archivadoPor: usuario } });
+}
+
 // POST /api/pipeline/mover  { collection, id, etapa }
-// Mueve la tarjeta de etapa. `desde` se resella en cada movimiento porque es
-// lo que responde "cuanto lleva parada aqui", que es la pregunta que se le
-// hace a un embudo; el historial guarda el recorrido completo.
+// Mueve la tarjeta de etapa; la regla esta en moverTarjeta(). El historial
+// guarda el recorrido completo.
 app.post('/api/pipeline/mover', auth.conModulo('pipeline'), async (req, res) => {
     try {
         const { collection, id, etapa } = req.body || {};
@@ -1095,42 +1156,11 @@ app.post('/api/pipeline/mover', auth.conModulo('pipeline'), async (req, res) => 
             return res.json({ ok: true, etapa: anterior, sinCambio: true });
         }
 
-        const ahora = new Date().toISOString();
-        const cambio = {
-            $set: {
-                'pipeline.etapa': destino.clave,
-                'pipeline.desde': ahora,
-                'pipeline.actualizadoEn': ahora,
-                'pipeline.por': req.usuario.usuario
-            },
-            // Acotado a los ultimos 50: el historial es para entender una
-            // negociacion, no un log, y este documento ya carga la memoria
-            // completa del bot.
-            $push: {
-                'pipeline.historial': {
-                    // El usuario entra en cada entrada del historial y no solo
-                    // en `pipeline.por`: ese campo dice quien la movio de
-                    // ultimas, y lo que se quiere saber de una negociacion es
-                    // quien la movio en CADA paso.
-                    $each: [{ etapa: destino.clave, desde: anterior, en: ahora,
-                              usuario: req.usuario.usuario }],
-                    $slice: -50
-                }
-            }
-        };
-        // El sello de cierre solo existe en las etapas terminales. Reabrir una
-        // tarjeta tiene que borrarlo: si no, quedaria cerrada y viva a la vez.
-        if (destino.terminal) cambio.$set['pipeline.cerradoEn'] = ahora;
-        else cambio.$unset = { 'pipeline.cerradoEn': '' };
-
-        // Se pide el documento ya actualizado y no se arma el historial a mano:
-        // los cierres dependen de la entrada ANTERIOR (sacar una tarjeta del
-        // carril a los dos minutos anula ese cierre), y solo la base sabe cual
-        // quedo de verdad si dos asesores movieron la tarjeta a la vez. Solo
-        // se trae `pipeline`: el documento carga la memoria entera del bot.
-        const actualizado = await db.collection(collection).findOneAndUpdate(
-            { _id: new ObjectId(id) }, cambio,
-            { returnDocument: 'after', projection: { pipeline: 1 } });
+        const movida = await moverTarjeta({
+            collection, id, destino, anterior, usuario: req.usuario.usuario
+        });
+        if (!movida) return res.status(404).json({ error: 'No encontrado' });
+        const { ahora, actualizado } = movida;
 
         auditoria.registrar(req, 'pipeline.mover', collection + '/' + id,
             { de: anterior, a: destino.clave });
@@ -1142,7 +1172,7 @@ app.post('/api/pipeline/mover', auth.conModulo('pipeline'), async (req, res) => 
             desde: ahora,
             terminal: destino.terminal,
             cerradoEn: destino.terminal ? ahora : null,
-            cierres: actualizado ? pipelineDe(actualizado).cierres : []
+            cierres: pipelineDe(actualizado).cierres
         });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -1868,6 +1898,11 @@ connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`ChatRoom corriendo en http://localhost:${PORT}`);
     });
+    // Aplica los veredictos del clasificador de leads cada cinco minutos, con
+    // las mismas funciones que las rutas. No hace nada mientras
+    // ajustes.triaje.activo no sea true (ver triaje.js).
+    triaje.iniciar({ db, moverTarjeta, archivarConversacion, etapaDe, auditoria,
+                     colecciones: CHAT_COLLECTIONS });
 }).catch(err => {
     console.error('Error conectando a MongoDB:', err.message);
     process.exit(1);

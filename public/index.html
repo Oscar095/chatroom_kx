@@ -4873,8 +4873,9 @@ function plTarjetaHTML(s) {
 
 // El veredicto del clasificador de leads (workflow de n8n «Pipeline - Triaje de
 // leads»), que corre cada hora sobre «Sin asignar». Solo se pinta ahí: fuera de
-// esa columna ya decidió una persona y el veredicto quedó viejo. Los rótulos
-// dicen lo que haría el flujo con la tarjeta, no la palabra interna.
+// esa columna ya decidió una persona, o el triaje movió la tarjeta y su motivo
+// quedó en la nota. Los rótulos dicen lo que hace el triaje con la tarjeta, no
+// la palabra interna.
 const PL_IA_ROTULO = { atender: 'Atender', seguir: 'Esperar', descartar: 'Archivar' };
 // Por qué es «Atender» sin preguntarle al modelo: el asesor ya tiene al cliente.
 const PL_IA_CANDADO = {
@@ -4885,12 +4886,24 @@ const PL_IA_CANDADO = {
     asesor_panel: 'el asesor le escribió'
 };
 
+// Por qué un «Atender» o un «Archivar» sigue en «Sin asignar» (triaje.js).
+const PL_IA_RAZON = {
+    cliente_escribio_despues: 'no se aplicó: el cliente escribió después y se vuelve a revisar',
+    tocada_por_persona: 'no se aplicó: un asesor ya movió la tarjeta',
+    ya_movida: 'no se aplicó: la tarjeta ya no estaba en Sin asignar',
+    archivada: 'no se aplicó: la conversación está archivada',
+    cambio_antes_de_escribir: 'no se aplicó: la tarjeta cambió justo antes',
+    chat_no_existe: 'no se aplicó: la conversación ya no existe',
+    referencia_invalida: 'no se aplicó: la conversación ya no existe'
+};
+
 function plTriajeHTML(s) {
     const t = s.triaje;
     if (!t || plEtapaDe(s) !== 'sin_asignar' || !PL_IA_ROTULO[t.decision]) return '';
     const por = PL_IA_CANDADO[t.candado];
     const cuando = t.evaluadoEn ? ' · ' + formatFullDate(t.evaluadoEn) : '';
-    return `<div class="pl-ia ${t.decision}" title="Clasificador de leads${escapeAttr(cuando)}${t.modo === 'sombra' ? ' · modo sombra: no mueve la tarjeta' : ''}">
+    const omitido = t.aplicado === 'omitido' && PL_IA_RAZON[t.razon] ? ' · ' + PL_IA_RAZON[t.razon] : '';
+    return `<div class="pl-ia ${t.decision}" title="Clasificador de leads${escapeAttr(cuando + omitido)}">
             <b>IA · ${PL_IA_ROTULO[t.decision]}</b>${por ? ` <span class="pl-ia-por">(${por})</span>` : ''}${t.motivo ? ' — ' + escapeHtml(t.motivo) : ''}</div>`;
 }
 
