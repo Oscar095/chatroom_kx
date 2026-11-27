@@ -103,6 +103,33 @@ function cleanContent(raw) {
     return raw;
 }
 
+// Bot KX no le pasa a su memoria solo el mensaje: le pasa su `text` entero, que
+// trae un encabezado para el modelo:
+//
+//     Nombre de perfil de WhatsApp: Fulano
+//     Número de contacto del cliente: 573001112233
+//
+//     Mensaje del cliente: <lo que escribio>
+//
+// y la memoria lo guarda tal cual como mensaje del cliente. Sin quitarlo, el
+// asesor lee esas lineas en cada mensaje y en la vista previa de la bandeja, y
+// IMG_MARKER del panel (anclado al inicio) no encuentra el marcador de las
+// fotos, asi que no puede ubicarlas en el chat.
+//
+// Va despues de cleanContent(), no antes: si el cliente escribio algo que
+// parece JSON (`[1,2]`), quitar primero el encabezado haria que cleanContent()
+// lo tomara por una llamada a herramienta y lo borrara.
+//
+// La expresion es la del `text` de Bot KX en n8n. Si alguien lo cambia, hay que
+// cambiarla aqui; mientras tanto el mensaje se muestra con encabezado, no se
+// pierde. Solo los mensajes del cliente lo traen: en los demas no coincide.
+const ENCABEZADO_BOT_KX =
+    /^Nombre de perfil de WhatsApp:[^\n]*\r?\nNúmero de contacto del cliente:[^\n]*\r?\n\r?\nMensaje del cliente: ?/;
+
+function quitarEncabezado(texto) {
+    return texto.replace(ENCABEZADO_BOT_KX, '');
+}
+
 // Filter out tool messages and empty AI messages (tool calls)
 function filterMessages(messages) {
     return (messages || [])
@@ -118,7 +145,7 @@ function filterMessages(messages) {
             // Solo lo traen los mensajes que escribe el ChatRoom (hoy, el del
             // traspaso). La memoria del bot no guarda hora por mensaje.
             enviadoEn: m.data?.additional_kwargs?.enviadoEn || null,
-            content: cleanContent(m.data?.content)
+            content: quitarEncabezado(cleanContent(m.data?.content))
         }))
         .filter(m => m.content.trim());
 }
