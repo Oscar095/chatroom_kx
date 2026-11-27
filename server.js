@@ -173,6 +173,32 @@ async function loadContacts() {
     return map;
 }
 
+// El veredicto del clasificador de leads: el workflow de n8n «Pipeline - Triaje
+// de leads» lo escribe cada hora en la colección `triaje`, uno por chat. Vive
+// aparte y no en el documento del chat, por dos razones: en modo sombra no toca
+// las conversaciones, y si esta lectura falla la bandeja y el tablero siguen
+// iguales, solo que sin veredicto.
+async function loadTriaje(col) {
+    const map = {};
+    try {
+        const docs = await db.collection('triaje')
+            .find({ coleccion: col },
+                  { projection: { chatId: 1, decision: 1, motivo: 1, candado: 1, evaluadoEn: 1, modo: 1 } })
+            .toArray();
+        for (const d of docs) {
+            if (!d.chatId || d.decision === 'error') continue;
+            map[d.chatId] = {
+                decision: d.decision,
+                motivo: d.motivo || '',
+                candado: d.candado || '',
+                evaluadoEn: d.evaluadoEn || null,
+                modo: d.modo || null
+            };
+        }
+    } catch {}
+    return map;
+}
+
 // Media the customer sent, oldest first. The base64 payload is deliberately
 // excluded - it is served one file at a time by /api/media/:id.
 async function loadMedia(sessionId) {
@@ -442,6 +468,7 @@ app.get('/api/sessions', auth.conAlgunModulo(['conversaciones', 'pipeline']), as
         const docs = await db.collection(col).find({}).toArray();
 
         const contacts = await loadContacts();
+        const triajes = await loadTriaje(col);
 
         const sessions = docs.map(doc => {
             const filtered = filterMessages(doc.messages);
@@ -484,7 +511,9 @@ app.get('/api/sessions', auth.conAlgunModulo(['conversaciones', 'pipeline']), as
                 // una ruta propia: asi comparte el cache y el refresco de la
                 // bandeja, y una conversacion nueva aparece en el tablero por
                 // el solo hecho de existir, sin ingesta que pueda fallar.
-                pipeline: pipelineDe(doc)
+                pipeline: pipelineDe(doc),
+                // { decision, motivo, candado, evaluadoEn, modo } o null.
+                triaje: triajes[doc._id.toString()] || null
             };
         });
 

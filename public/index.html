@@ -1677,6 +1677,20 @@
             font-size: 11.5px; line-height: 1.45;
             color: var(--ink-soft);
         }
+        /* Veredicto del clasificador de leads (n8n). El borde punteado dice que es
+           una sugerencia y no una decisión: en modo sombra la tarjeta no se mueve. */
+        .pl-ia {
+            margin-top: 8px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px dashed var(--line-strong);
+            font-size: 11.5px; line-height: 1.45;
+            color: var(--ink-soft);
+        }
+        .pl-ia b { font-weight: 700; color: var(--ink-muted); }
+        .pl-ia.atender { border-color: color-mix(in srgb, var(--kos-blue) 55%, transparent); }
+        .pl-ia.atender b { color: var(--kos-blue-deep); }
+        .pl-ia-por { color: var(--ink-muted); }
         .pl-card-pie {
             margin-top: 9px;
             display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
@@ -4561,7 +4575,11 @@ function plTarjetas() {
     const base = porCanal(plBase(), plCanal);
     const q = plQuery.trim().toLowerCase();
     if (!q) return base;
-    return base.filter(s => [s.name, s.sessionId, s.lastMessage, s.pipeline && s.pipeline.nota]
+    // El veredicto de la IA entra en la búsqueda: escribir «atender» deja solo
+    // las tarjetas que el clasificador mandaría al vendedor.
+    return base.filter(s => [s.name, s.sessionId, s.lastMessage, s.pipeline && s.pipeline.nota,
+                             s.triaje && plEtapaDe(s) === 'sin_asignar' &&
+                                 (PL_IA_ROTULO[s.triaje.decision] + ' ' + s.triaje.motivo)]
         .some(v => v && String(v).toLowerCase().includes(q)));
 }
 
@@ -4841,6 +4859,7 @@ function plTarjetaHTML(s) {
         </div>
         <div class="pl-card-msg">${s.lastType === 'ai' ? '<b>Bot:</b> ' : ''}${escapeHtml(truncate(s.lastMessage, 90))}</div>
         ${p.nota ? `<div class="pl-nota">${escapeHtml(p.nota)}</div>` : ''}
+        ${plTriajeHTML(s)}
         <div class="pl-card-pie">
             <span class="pl-tag ${isWeb ? 'web' : 'wa'}">${isWeb ? 'Web' : 'WA'}</span>
             ${s.mode === 'manual' ? '<span class="pl-tag manual">Manual</span>' : ''}
@@ -4850,6 +4869,29 @@ function plTarjetaHTML(s) {
             ${nuevos ? `<span class="pl-nuevos" title="mensajes sin leer">${nuevos}</span>` : ''}
         </div>
     </article>`;
+}
+
+// El veredicto del clasificador de leads (workflow de n8n «Pipeline - Triaje de
+// leads»), que corre cada hora sobre «Sin asignar». Solo se pinta ahí: fuera de
+// esa columna ya decidió una persona y el veredicto quedó viejo. Los rótulos
+// dicen lo que haría el flujo con la tarjeta, no la palabra interna.
+const PL_IA_ROTULO = { atender: 'Atender', seguir: 'Esperar', descartar: 'Archivar' };
+// Por qué es «Atender» sin preguntarle al modelo: el asesor ya tiene al cliente.
+const PL_IA_CANDADO = {
+    koski_aviso: 'Koski avisó al asesor',
+    enlace_asesor: 'tiene el WhatsApp del asesor',
+    modo_manual: 'en modo manual',
+    traspaso: 'traspasada al asesor',
+    asesor_panel: 'el asesor le escribió'
+};
+
+function plTriajeHTML(s) {
+    const t = s.triaje;
+    if (!t || plEtapaDe(s) !== 'sin_asignar' || !PL_IA_ROTULO[t.decision]) return '';
+    const por = PL_IA_CANDADO[t.candado];
+    const cuando = t.evaluadoEn ? ' · ' + formatFullDate(t.evaluadoEn) : '';
+    return `<div class="pl-ia ${t.decision}" title="Clasificador de leads${escapeAttr(cuando)}${t.modo === 'sombra' ? ' · modo sombra: no mueve la tarjeta' : ''}">
+            <b>IA · ${PL_IA_ROTULO[t.decision]}</b>${por ? ` <span class="pl-ia-por">(${por})</span>` : ''}${t.motivo ? ' — ' + escapeHtml(t.motivo) : ''}</div>`;
 }
 
 // Cuanto lleva la tarjeta parada en su etapa: la pregunta que se le hace a un
@@ -6816,7 +6858,9 @@ function sessionsSignature() {
     return cols
         .flatMap(col => (sessionsByCol[col] || []).map(s =>
             s.id + ':' + s.messageCount + ':' + (s.lastSeen || '') + ':' + plEtapaDe(s) + ':' +
-            ((s.pipeline && s.pipeline.cerradoEn) || '')))
+            ((s.pipeline && s.pipeline.cerradoEn) || '') + ':' +
+            // Un veredicto nuevo del clasificador también tiene que repintar.
+            ((s.triaje && s.triaje.evaluadoEn) || '')))
         .join('|');
 }
 
