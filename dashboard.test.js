@@ -58,7 +58,7 @@ const r = d.resumen({ chats, etapas: ETAPAS, dias: 30, ahora: AHORA });
 
 ok('leads del periodo (4: quedan fuera los de 40 y 45 dias)', r.leads.total, 4);
 ok('leads del periodo anterior (30-60 dias)', r.leads.anterior, 2);
-ok('reparto por canal', [r.leads.whatsapp, r.leads.web], [3, 1]);
+ok('reparto por canal', [r.leads.whatsapp, r.leads.web, r.leads.instagram], [3, 1, 0]);
 ok('ganados cuenta el reabierto', r.conversion.ganados, 2);
 ok('perdidos', r.conversion.perdidos, 1);
 ok('en curso: leads del periodo que hoy no estan cerrados (#2 reabierta y #4)', r.conversion.enCurso, 2);
@@ -291,8 +291,8 @@ const noche = [
     { id:'n2', collection:'wa_chats', startedAt:'2026-08-12T16:00:00Z', etapa:'sin_asignar', historial:[] }
 ];
 const s = d.resumen({ chats: noche, etapas: ETAPAS, dias: 0, ahora: Date.parse('2026-08-13T12:00:00Z') }).serie;
-ok('la conversacion de las 8 p.m. cuenta el dia 11', s[0], { dia:'2026-08-11', wa:1, web:0 });
-ok('la del mediodia cuenta el 12', s[1], { dia:'2026-08-12', wa:1, web:0 });
+ok('la conversacion de las 8 p.m. cuenta el dia 11', s[0], { dia:'2026-08-11', wa:1, web:0, ig:0 });
+ok('la del mediodia cuenta el 12', s[1], { dia:'2026-08-12', wa:1, web:0, ig:0 });
 
 console.log('\n== embudo vacio (base recien estrenada) ==');
 const v = d.resumen({ chats: [], etapas: ETAPAS, dias: 30, ahora: AHORA });

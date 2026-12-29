@@ -29,10 +29,13 @@
             --kos-orange:      #F28C30;
             --kos-orange-deep: #E56D0D;
             --kos-navy:        #003366;
+            --kos-ig:          #7C3AED;
+            --kos-ig-deep:     #6025C4;
 
             --grad-brand: linear-gradient(135deg, #009FE3 0%, #F28C30 100%);
             --grad-blue:  linear-gradient(140deg, #009FE3 0%, #007FB6 100%);
             --grad-amber: linear-gradient(140deg, #F8A954 0%, #E56D0D 100%);
+            --grad-ig:    linear-gradient(140deg, #9D5CF0 0%, #6025C4 100%);
 
             /* Casco oscuro: constante en ambos temas */
             --rail:         #00182f;
@@ -157,6 +160,7 @@
         .rail-btn.active::before { height: 26px; }
         .rail-btn.active { color: #fff; background: rgba(0,159,227,.18); }
         .rail-btn[data-col="wa_chats_web"].active { background: rgba(242,140,48,.18); }
+        .rail-btn[data-col="wa_chats_instagram"].active { background: rgba(124,58,237,.18); }
         .rail-btn svg { width: 21px; height: 21px; }
         .rail-btn .dot {
             position: absolute; top: 9px; right: 9px;
@@ -342,6 +346,7 @@
             background: linear-gradient(155deg, rgba(255,255,255,.28), transparent 60%);
         }
         .session-avatar.web { background: var(--grad-amber); }
+        .session-avatar.instagram { background: var(--grad-ig); }
 
         .session-info { min-width: 0; }
         .session-name {
@@ -504,7 +509,7 @@
             border-top: 1px solid var(--shell-line);
             padding: 12px 16px 14px;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1fr 1fr;
             gap: 8px;
         }
         .stat-tile {
@@ -525,6 +530,7 @@
             display: inline-block;
         }
         .stat-tile.amber .label i { background: var(--kos-orange); }
+        .stat-tile.ig .label i { background: var(--kos-ig); }
         .stat-tile .value {
             font-family: var(--mono);
             font-size: 15px; font-weight: 600;
@@ -959,6 +965,7 @@
         }
         .row-chip.wa { color: var(--kos-blue-soft); }
         .row-chip.web { color: var(--kos-orange); }
+        .row-chip.ig { color: var(--kos-ig); }
         .row-chip.none { color: var(--shell-muted); }
 
         /* Selector de canal de la agenda. A diferencia de "Solo pendientes",
@@ -977,6 +984,10 @@
         .chip.seg.on[data-ch="web"] {
             background: rgba(242,140,48,.2);
             border-color: rgba(242,140,48,.5);
+        }
+        .chip.seg.on[data-ch="instagram"] {
+            background: rgba(124,58,237,.2);
+            border-color: rgba(124,58,237,.5);
         }
         .chip-n {
             font-family: var(--mono);
@@ -1704,6 +1715,7 @@
         }
         .pl-tag.wa  { color: var(--kos-blue-deep); }
         .pl-tag.web { color: var(--kos-orange-deep); }
+        .pl-tag.ig  { color: var(--kos-ig-deep); }
         .pl-tag.arch { color: var(--ink-muted); }
         .pl-tag.manual { color: var(--kos-orange-deep); background: color-mix(in srgb, var(--kos-orange) 12%, transparent); }
         .pl-card-pie .sep { opacity: .5; }
@@ -1938,9 +1950,11 @@
         .dash-chart .rot { fill: var(--ink-muted); font-size: 9.5px; font-family: var(--mono); }
         .dash-chart .barra-wa  { fill: var(--kos-blue); }
         .dash-chart .barra-web { fill: var(--kos-orange); }
+        .dash-chart .barra-ig  { fill: var(--kos-ig); }
         .dash-chart .barra-hueca { fill: var(--line); opacity: .55; }
         .dash-chart g:hover .barra-wa  { fill: var(--kos-blue-deep); }
         .dash-chart g:hover .barra-web { fill: var(--kos-orange-deep); }
+        .dash-chart g:hover .barra-ig  { fill: var(--kos-ig-deep); }
 
         .leyenda {
             display: flex; gap: 14px; flex-wrap: wrap;
@@ -1954,6 +1968,7 @@
         }
         .leyenda .wa  { background: var(--kos-blue); }
         .leyenda .web { background: var(--kos-orange); }
+        .leyenda .ig  { background: var(--kos-ig); }
 
         /* --- Barras horizontales (embudo, tiempos, pedidos) --------------
            HTML y no SVG: son pocas filas, tienen que envolver texto y aqui el
@@ -2003,6 +2018,7 @@
         .anillo .fondo { stroke: var(--line); }
         .anillo .wa  { stroke: var(--kos-blue); }
         .anillo .web { stroke: var(--kos-orange); }
+        .anillo .ig  { stroke: var(--kos-ig); }
         .anillo-centro {
             fill: var(--ink); font-size: 13px; font-weight: 600;
             text-anchor: middle; font-family: var(--font);
@@ -2381,6 +2397,16 @@
         <span class="rail-tip">WhatsApp</span>
     </button>
 
+    <button class="rail-btn" data-col="wa_chats_instagram" onclick="switchTab(this)" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="5"/>
+            <circle cx="12" cy="12" r="4.2"/>
+            <circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        <i class="dot"></i>
+        <span class="rail-tip">Instagram</span>
+    </button>
+
     <button class="rail-btn" data-col="wa_chats_web" onclick="switchTab(this)" aria-label="Chat Web">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2.5" y="3.5" width="19" height="13" rx="2.2"/>
@@ -2518,6 +2544,8 @@
             WhatsApp <span class="chip-n" id="arn-whatsapp"></span></button>
         <button class="chip seg" data-ch="web" onclick="setArchivedChannel(this)">
             Web <span class="chip-n" id="arn-web"></span></button>
+        <button class="chip seg" data-ch="instagram" onclick="setArchivedChannel(this)">
+            Instagram <span class="chip-n" id="arn-instagram"></span></button>
     </div>
 
     <!-- Filtro de canal, solo visible en la agenda -->
@@ -2528,6 +2556,8 @@
             WhatsApp <span class="chip-n" id="chn-whatsapp"></span></button>
         <button class="chip seg" data-ch="web" onclick="setContactChannel(this)">
             Web <span class="chip-n" id="chn-web"></span></button>
+        <button class="chip seg" data-ch="instagram" onclick="setContactChannel(this)">
+            Instagram <span class="chip-n" id="chn-instagram"></span></button>
         <button class="chip seg" data-ch="none" onclick="setContactChannel(this)" style="display:none">
             Sin canal <span class="chip-n" id="chn-none"></span></button>
     </div>
@@ -2544,6 +2574,11 @@
             <div class="label"><i></i>Web</div>
             <div class="value" id="pend-web">—</div>
             <div class="sub" id="pend-web-sub">—</div>
+        </div>
+        <div class="stat-tile ig" id="tile-ig">
+            <div class="label"><i></i>Instagram</div>
+            <div class="value" id="pend-ig">—</div>
+            <div class="sub" id="pend-ig-sub">—</div>
         </div>
     </div>
 </aside>
@@ -2799,6 +2834,7 @@ function updateCounters() {
     }
     toggleActivity('wa_chats', channelUnread('wa_chats') > 0);
     toggleActivity('wa_chats_web', channelUnread('wa_chats_web') > 0);
+    toggleActivity('wa_chats_instagram', channelUnread('wa_chats_instagram') > 0);
     // El pendiente del tablero no son mensajes sin leer sino conversaciones
     // que nadie ha clasificado: eso es lo que enciende su punto en el rail.
     const plBtn = document.querySelector('.rail-btn[data-view="pipeline"]');
@@ -2807,6 +2843,7 @@ function updateCounters() {
     if (readAll) readAll.disabled = pend === 0;
     updateTile('wa', 'wa_chats');
     updateTile('web', 'wa_chats_web');
+    updateTile('ig', 'wa_chats_instagram');
     // El icono de la pestana cuenta lo mismo que la bandeja, y por eso se
     // repinta desde aqui: leer una conversacion lo baja en el acto, sin
     // esperar al siguiente refresco.
@@ -2972,17 +3009,20 @@ function truncate(text, max) {
 
 // A session can arrive without a sessionId (older records saved before the
 // WhatsApp user_id fallback existed). Never render a bare "null".
-function sessionLabel(s, isWeb) {
+// `ch` es el canal ('whatsapp' | 'web' | 'instagram'), no un booleano: Instagram
+// se comporta como WhatsApp aqui (usa contactIdentifier), Web es el unico caso
+// aparte porque no trae ni telefono ni usuario, solo el id de sesion.
+function sessionLabel(s, ch) {
     if (s.name) return s.name;
     if (!s.sessionId) return 'Sin identificar';
-    return isWeb ? formatSessionId(s.sessionId) : contactIdentifier(s, isWeb);
+    return ch === 'web' ? formatSessionId(s.sessionId) : contactIdentifier(s, ch);
 }
 
 // What to show as the contact's handle. Meta sends a phone number for most
-// contacts, but for the newer user_id identities there is no phone at all —
-// only a username. Show whichever exists rather than a fake number.
-function contactIdentifier(s, isWeb) {
-    if (isWeb) return s.sessionId ? formatSessionId(s.sessionId) : '';
+// WhatsApp contacts; Instagram siempre trae @usuario; los user_id de WhatsApp
+// mas nuevos no traen telefono. Show whichever exists rather than a fake number.
+function contactIdentifier(s, ch) {
+    if (ch === 'web') return s.sessionId ? formatSessionId(s.sessionId) : '';
     if (s.username) return '@' + s.username;
     if (!s.sessionId) return '';
     if (/^\d+$/.test(s.sessionId)) return formatPhone(s.sessionId);
@@ -3005,9 +3045,9 @@ function skeletonList(n = 6) {
     return html;
 }
 
-function sessionCard(s, isWeb, index, opts = {}) {
-    const displayName = sessionLabel(s, isWeb);
-    const subtitle = s.name ? contactIdentifier(s, isWeb) : '';
+function sessionCard(s, ch, index, opts = {}) {
+    const displayName = sessionLabel(s, ch);
+    const subtitle = s.name ? contactIdentifier(s, ch) : '';
     const delay = Math.min(index * 22, 400);
     const unread = unreadCount(s);
     // El contador queda siempre en el DOM aunque este oculto: refreshRow lo
@@ -3034,7 +3074,7 @@ function sessionCard(s, isWeb, index, opts = {}) {
 
     return `
     <div class="session-item ${unread ? 'unread' : ''}" data-id="${s.id}" style="animation-delay:${delay}ms" onclick="openSession('${s.id}')">
-        <div class="session-avatar ${isWeb ? 'web' : ''}">${escapeHtml(getInitials(s.name || s.sessionId))}</div>
+        <div class="session-avatar ${ch === 'web' ? 'web' : ch === 'instagram' ? 'instagram' : ''}">${escapeHtml(getInitials(s.name || s.sessionId))}</div>
         <div class="session-info">
             <div class="session-name">${escapeHtml(displayName)}</div>
             ${subtitle ? `<div class="session-contact">${escapeHtml(subtitle)}</div>` : ''}
@@ -3054,17 +3094,18 @@ async function loadSessions() {
     list.innerHTML = skeletonList();
 
     try {
-        const [wa, web] = await Promise.all([
+        const [wa, web, ig] = await Promise.all([
             fetchAPI('sessions', { collection: 'wa_chats' }),
-            fetchAPI('sessions', { collection: 'wa_chats_web' })
+            fetchAPI('sessions', { collection: 'wa_chats_web' }),
+            fetchAPI('sessions', { collection: 'wa_chats_instagram' })
         ]);
         // Si Mongo falla, /api/sessions responde {error} con status 500. Ese
         // objeto es "truthy", asi que sin esta comprobacion entraria como si
         // fuera la lista y reventaria despues en .filter/.length.
-        if (!Array.isArray(wa) || !Array.isArray(web)) {
-            throw new Error((wa && wa.error) || (web && web.error) || 'respuesta inesperada del servidor');
+        if (!Array.isArray(wa) || !Array.isArray(web) || !Array.isArray(ig)) {
+            throw new Error((wa && wa.error) || (web && web.error) || (ig && ig.error) || 'respuesta inesperada del servidor');
         }
-        sessionsByCol = { wa_chats: wa, wa_chats_web: web };
+        sessionsByCol = { wa_chats: wa, wa_chats_web: web, wa_chats_instagram: ig };
         renderCurrentView();
         // Linea base de los avisos: esta primera pasada no anuncia nada, solo
         // se queda con la foto. Sin ella, abrir el panel sonaria una vez por
@@ -3099,8 +3140,8 @@ function renderSessions(opts = {}) {
         return;
     }
 
-    const isWeb = currentCollection === 'wa_chats_web';
-    list.innerHTML = shown.map((s, i) => sessionCard(s, isWeb, i)).join('');
+    const ch = channelOf(currentCollection);
+    list.innerHTML = shown.map((s, i) => sessionCard(s, ch, i)).join('');
 
     // Conservar el resaltado de la conversacion abierta tras un repintado.
     if (currentSession) {
@@ -3148,7 +3189,8 @@ function renderArchived(opts = {}) {
 
     if (!shown.length) {
         const donde = archivedChannel === 'whatsapp' ? ' de WhatsApp'
-                    : archivedChannel === 'web' ? ' del chat web' : '';
+                    : archivedChannel === 'web' ? ' del chat web'
+                    : archivedChannel === 'instagram' ? ' de Instagram' : '';
         list.innerHTML = '<div class="loading"><p>' + (q
             ? 'Nada archivado' + donde + ' coincide con “' + escapeHtml(q) + '”'
             : 'No hay conversaciones archivadas' + donde + '.') + '</p></div>';
@@ -3156,9 +3198,11 @@ function renderArchived(opts = {}) {
     }
 
     list.innerHTML = shown.map((s, i) => {
-        const isWeb = s.collection === 'wa_chats_web';
-        return sessionCard(s, isWeb, i, {
-            badge: `<span class="row-chip ${isWeb ? 'web' : 'wa'}">${isWeb ? 'Web' : 'WA'}</span>
+        const ch = channelOf(s.collection);
+        const chipCls = ch === 'web' ? 'web' : ch === 'instagram' ? 'ig' : 'wa';
+        const chipTxt = ch === 'web' ? 'Web' : ch === 'instagram' ? 'IG' : 'WA';
+        return sessionCard(s, ch, i, {
+            badge: `<span class="row-chip ${chipCls}">${chipTxt}</span>
                 <button class="row-action always" onclick="event.stopPropagation();toggleArchive('${s.id}', false)"
                         title="Devolver a la bandeja" aria-label="Devolver a la bandeja">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -3256,6 +3300,7 @@ function textoHoras(h) {
 // El servidor valida lo mismo: esto es solo para que se entienda por qué.
 function aplicarVentana() {
     const isWeb = currentSessionCol === 'wa_chats_web';
+    const porCanalTexto = currentSessionCol === 'wa_chats_instagram' ? 'Instagram' : 'WhatsApp';
     const cerrada = !isWeb && !!currentVentana && currentVentana.abierta === false;
 
     document.getElementById('chatArea').classList.toggle('ventana-cerrada', cerrada);
@@ -3283,7 +3328,7 @@ function aplicarVentana() {
 
     if (cerrada) {
         document.getElementById('ventanaAviso').innerHTML =
-            '<b>La ventana de 24 horas de WhatsApp está cerrada.</b> El cliente no escribe hace ' +
+            '<b>La ventana de 24 horas de ' + porCanalTexto + ' está cerrada.</b> El cliente no escribe hace ' +
             textoHoras(currentVentana.horas) + '. Meta aceptaría el mensaje pero no se lo entregaría, ' +
             'así que no se puede tomar la conversación ni escribirle. Se reabre sola cuando el cliente ' +
             'vuelva a escribir; para iniciar tú, hace falta una plantilla aprobada.';
@@ -3292,12 +3337,13 @@ function aplicarVentana() {
 
 function paintMode() {
     const isWeb = currentSessionCol === 'wa_chats_web';
+    const porCanalTexto = currentSessionCol === 'wa_chats_instagram' ? 'Instagram' : 'WhatsApp';
     document.getElementById('chatArea')
         .classList.toggle('manual', currentMode === 'manual' && !isWeb);
     document.getElementById('modeSwitch').querySelectorAll('button')
         .forEach(b => b.classList.toggle('on', b.dataset.mode === currentMode));
     document.getElementById('composerHint').textContent = currentMode === 'manual'
-        ? 'El bot está en pausa para este cliente. Lo que escribas aquí le llega por WhatsApp.'
+        ? 'El bot está en pausa para este cliente. Lo que escribas aquí le llega por ' + porCanalTexto + '.'
         : '';
     aplicarVentana();
 }
@@ -4834,10 +4880,12 @@ function plCarrilHTML(etapa, lista) {
 }
 
 function plTarjetaHTML(s) {
-    const isWeb = s.collection === 'wa_chats_web';
+    const ch = channelOf(s.collection);
     const p = s.pipeline || {};
-    const sub = contactIdentifier(s, isWeb);
+    const sub = contactIdentifier(s, ch);
     const nuevos = unreadCount(s);
+    const tagCls = ch === 'web' ? 'web' : ch === 'instagram' ? 'ig' : 'wa';
+    const tagTxt = ch === 'web' ? 'Web' : ch === 'instagram' ? 'IG' : 'WA';
     return `
     <article class="pl-card" draggable="true" data-id="${s.id}"
              ondragstart="plDragStart(event,'${s.id}','${s.collection}')"
@@ -4845,9 +4893,9 @@ function plTarjetaHTML(s) {
              onclick="plAbrirChat('${s.id}','${s.collection}')"
              title="Abrir la conversación">
         <div class="pl-card-top">
-            <div class="session-avatar ${isWeb ? 'web' : ''}">${escapeHtml(getInitials(s.name || s.sessionId))}</div>
+            <div class="session-avatar ${ch === 'web' ? 'web' : ch === 'instagram' ? 'instagram' : ''}">${escapeHtml(getInitials(s.name || s.sessionId))}</div>
             <div class="pl-card-id">
-                <div class="pl-card-nom">${escapeHtml(sessionLabel(s, isWeb))}</div>
+                <div class="pl-card-nom">${escapeHtml(sessionLabel(s, ch))}</div>
                 ${sub ? `<div class="pl-card-sub">${escapeHtml(sub)}</div>` : ''}
             </div>
             <button class="pl-mas" onclick="plAbrirMenu(event,'${s.id}','${s.collection}')"
@@ -4861,7 +4909,7 @@ function plTarjetaHTML(s) {
         ${p.nota ? `<div class="pl-nota">${escapeHtml(p.nota)}</div>` : ''}
         ${plTriajeHTML(s)}
         <div class="pl-card-pie">
-            <span class="pl-tag ${isWeb ? 'web' : 'wa'}">${isWeb ? 'Web' : 'WA'}</span>
+            <span class="pl-tag ${tagCls}">${tagTxt}</span>
             ${s.mode === 'manual' ? '<span class="pl-tag manual">Manual</span>' : ''}
             ${s.archived ? '<span class="pl-tag arch">Archivada</span>' : ''}
             <span title="Último mensaje: ${escapeAttr(formatFullDate(s.lastSeen || s.startedAt))}">${formatDate(s.lastSeen || s.startedAt)}</span>
@@ -5047,7 +5095,7 @@ async function plMover(id, col, etapa, opts = {}) {
         plPintarTablero();
     }
 
-    const quien = sessionLabel(s, col === 'wa_chats_web');
+    const quien = sessionLabel(s, channelOf(col));
     if (opts.deshaciendo) {
         showToast(quien + ' vuelve a ' + destino.nombre);
     } else if (destino.terminal) {
@@ -5457,7 +5505,7 @@ function dashAgrupar(serie, gran) {
     if (gran === 'dia') {
         return serie.slice(-45).map(x => {
             const p = dashPartes(x.dia);
-            return { k: x.dia, etiqueta: String(p.d), titulo: `${p.d} ${MESES_CORTOS[p.m - 1]}`, wa: x.wa, web: x.web };
+            return { k: x.dia, etiqueta: String(p.d), titulo: `${p.d} ${MESES_CORTOS[p.m - 1]}`, wa: x.wa, web: x.web, ig: x.ig || 0 };
         });
     }
     const cubos = new Map();
@@ -5476,9 +5524,9 @@ function dashAgrupar(serie, gran) {
             etiqueta = f.getUTCDate() + ' ' + MESES_CORTOS[f.getUTCMonth()];
             titulo = 'semana del ' + etiqueta;
         }
-        if (!cubos.has(k)) cubos.set(k, { k, etiqueta, titulo, wa: 0, web: 0 });
+        if (!cubos.has(k)) cubos.set(k, { k, etiqueta, titulo, wa: 0, web: 0, ig: 0 });
         const c = cubos.get(k);
-        c.wa += x.wa; c.web += x.web;
+        c.wa += x.wa; c.web += x.web; c.ig += (x.ig || 0);
     }
     return [...cubos.values()].sort((a, b) => a.k.localeCompare(b.k));
 }
@@ -5491,7 +5539,7 @@ function dashBarrasSVG(items) {
     const W = 520, H = 190, PB = 22, PT = 8, PL = 28;
     if (!items.length) return '<div class="dash-vacio">Todavía no hay leads que graficar.</div>';
 
-    const max = Math.max(1, ...items.map(x => x.wa + x.web));
+    const max = Math.max(1, ...items.map(x => x.wa + x.web + x.ig));
     const alto = H - PB - PT;
     const slot = (W - PL) / items.length;
     const bw = Math.max(3, Math.min(30, slot * 0.62));
@@ -5505,19 +5553,22 @@ function dashBarrasSVG(items) {
         <line class="eje" x1="${PL}" x2="${W}" y1="${y(v)}" y2="${y(v)}"></line>
         <text class="rot" x="${PL - 6}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('');
 
+    // Apiladas Web arriba, WhatsApp en medio, Instagram abajo: asi la base de
+    // la pila (WA+IG) es la que mas se mueve historicamente y queda pegada al eje.
     const barras = items.map((x, i) => {
         const cx = PL + slot * i + (slot - bw) / 2;
-        const total = x.wa + x.web;
-        const hWa = alto * x.wa / max, hWeb = alto * x.web / max;
-        const yWeb = y(total), yWa = y(x.wa);
+        const total = x.wa + x.web + x.ig;
+        const hWeb = alto * x.web / max, hWa = alto * x.wa / max, hIg = alto * x.ig / max;
+        const yWeb = y(total), yWa = y(x.wa + x.ig), yIg = y(x.ig);
         const rot = i % paso === 0
             ? `<text class="rot" x="${cx + bw / 2}" y="${H - 7}" text-anchor="middle">${escapeHtml(x.etiqueta)}</text>` : '';
         return `<g>
-            <title>${escapeAttr(x.titulo)}: ${total} ${total === 1 ? 'lead' : 'leads'} · ${x.wa} WhatsApp, ${x.web} Web</title>
+            <title>${escapeAttr(x.titulo)}: ${total} ${total === 1 ? 'lead' : 'leads'} · ${x.wa} WhatsApp, ${x.web} Web, ${x.ig} Instagram</title>
             ${total === 0
                 ? `<rect class="barra-hueca" x="${cx}" y="${y(0) - 2}" width="${bw}" height="2" rx="1"></rect>`
                 : `${x.web ? `<rect class="barra-web" x="${cx}" y="${yWeb}" width="${bw}" height="${hWeb}" rx="2"></rect>` : ''}
-                   ${x.wa ? `<rect class="barra-wa" x="${cx}" y="${yWa}" width="${bw}" height="${hWa}" rx="2"></rect>` : ''}`}
+                   ${x.wa ? `<rect class="barra-wa" x="${cx}" y="${yWa}" width="${bw}" height="${hWa}" rx="2"></rect>` : ''}
+                   ${x.ig ? `<rect class="barra-ig" x="${cx}" y="${yIg}" width="${bw}" height="${hIg}" rx="2"></rect>` : ''}`}
             ${rot}
         </g>`;
     }).join('');
@@ -5557,7 +5608,7 @@ function dashKpis(d) {
 
     return [
         tarjeta('Leads', d.leads.total,
-            `${d.leads.whatsapp} WhatsApp · ${d.leads.web} Web`,
+            `${d.leads.whatsapp} WhatsApp · ${d.leads.web} Web · ${d.leads.instagram} Instagram`,
             dashDelta(d.leads.variacion)),
 
         // Despachados EN el periodo sobre leads que LLEGARON en el periodo,
@@ -5592,8 +5643,8 @@ function dashKpis(d) {
 
 function dashLeads(d) {
     const items = dashAgrupar(d.serie, dashGran);
-    const total = items.reduce((s, x) => s + x.wa + x.web, 0);
-    const pico = items.reduce((m, x) => Math.max(m, x.wa + x.web), 0);
+    const total = items.reduce((s, x) => s + x.wa + x.web + x.ig, 0);
+    const pico = items.reduce((m, x) => Math.max(m, x.wa + x.web + x.ig), 0);
     return `
     <div class="dash-card c8">
         <div class="dash-tit">
@@ -5608,6 +5659,7 @@ function dashLeads(d) {
         <div class="leyenda">
             <span><i class="wa"></i>WhatsApp</span>
             <span><i class="web"></i>Chat Web</span>
+            <span><i class="ig"></i>Instagram</span>
         </div>
         <div class="dash-pie">
             <b>${total}</b> conversaciones nuevas en el gráfico, pico de <b>${pico}</b> en un
@@ -5642,9 +5694,9 @@ function dashEmbudo(d) {
 }
 
 function dashCanal(d) {
-    const wa = d.leads.whatsapp, web = d.leads.web, total = wa + web;
+    const wa = d.leads.whatsapp, web = d.leads.web, ig = d.leads.instagram, total = wa + web + ig;
     const r = 34, circ = 2 * Math.PI * r;
-    const pWa = total ? wa / total : 0;
+    const pWa = total ? wa / total : 0, pWeb = total ? web / total : 0, pIg = total ? ig / total : 0;
     return `
     <div class="dash-card c3">
         <div class="dash-tit">Leads por canal</div>
@@ -5657,15 +5709,19 @@ function dashCanal(d) {
                     <circle class="wa" cx="50" cy="50" r="${r}" stroke-linecap="butt"
                             stroke-dasharray="${circ * pWa} ${circ}"></circle>
                     <circle class="web" cx="50" cy="50" r="${r}" stroke-linecap="butt"
-                            stroke-dasharray="${circ * (1 - pWa)} ${circ}"
-                            stroke-dashoffset="${-circ * pWa}"></circle>` : ''}
+                            stroke-dasharray="${circ * pWeb} ${circ}"
+                            stroke-dashoffset="${-circ * pWa}"></circle>
+                    <circle class="ig" cx="50" cy="50" r="${r}" stroke-linecap="butt"
+                            stroke-dasharray="${circ * pIg} ${circ}"
+                            stroke-dashoffset="${-circ * (pWa + pWeb)}"></circle>` : ''}
                 </g>
-                <text class="anillo-centro" x="50" y="49">${total ? Math.round(pWa * 100) + '%' : '—'}</text>
-                <text class="anillo-sub" x="50" y="60">WhatsApp</text>
+                <text class="anillo-centro" x="50" y="49">${total || '—'}</text>
+                <text class="anillo-sub" x="50" y="60">Leads</text>
             </svg>
             <div class="anillo-datos">
                 <div class="anillo-dato"><b>${wa}</b>WhatsApp</div>
                 <div class="anillo-dato"><b>${web}</b>Chat Web</div>
+                <div class="anillo-dato"><b>${ig}</b>Instagram</div>
             </div>
         </div>
         <div class="dash-pie">Del periodo elegido. El widget web no pide identidad, así que
@@ -5743,13 +5799,13 @@ function dashEstancadas(d) {
         ${d.estancadas.length ? `
         <div class="dash-lista">
             ${d.estancadas.map(x => {
-                const isWeb = x.collection === 'wa_chats_web';
+                const ch = channelOf(x.collection);
                 const etapa = (d.embudo.find(e => e.clave === x.etapa) || {}).nombre || x.etapa;
                 return `
                 <div class="dash-item" data-etapa="${x.etapa}"
                      onclick="openContactChat('${x.id}','${x.collection}')"
                      title="Abrir la conversación">
-                    <div class="session-avatar ${isWeb ? 'web' : ''}">${escapeHtml(getInitials(x.nombre || x.sessionId))}</div>
+                    <div class="session-avatar ${ch === 'web' ? 'web' : ch === 'instagram' ? 'instagram' : ''}">${escapeHtml(getInitials(x.nombre || x.sessionId))}</div>
                     <div class="dash-item-id">
                         <div class="dash-item-nom">${escapeHtml(x.nombre || x.sessionId || 'Sin identificar')}</div>
                         <div class="dash-item-sub"><i></i>${escapeHtml(etapa)}</div>
@@ -5805,6 +5861,7 @@ async function loadContactsAgenda() {
 function contactChannelLabel(c) {
     if (c.channel === 'web') return 'Chat Web';
     if (c.channel === 'whatsapp') return 'WhatsApp';
+    if (c.channel === 'instagram') return 'Instagram';
     return 'Sin canal registrado';
 }
 
@@ -5814,13 +5871,22 @@ function contactChannelLabel(c) {
    puede quedar en null: un contacto sin conversacion asociada. Esos solo
    aparecen bajo "Todos" y bajo su propio chip, que se muestra unicamente si
    existe alguno.                                                          */
-let contactChannel = 'all';   // 'all' | 'whatsapp' | 'web' | 'none'
+let contactChannel = 'all';   // 'all' | 'whatsapp' | 'web' | 'instagram' | 'none'
+
+// El canal es sinonimo de la coleccion de Mongo en la que vive la
+// conversacion (ver CHAT_COLLECTIONS en server.js). Un solo repartidor para
+// no repetir el mapeo en cada sitio que hoy distingue "isWeb".
+function channelOf(collection) {
+    if (collection === 'wa_chats_web') return 'web';
+    if (collection === 'wa_chats_instagram') return 'instagram';
+    return 'whatsapp';
+}
 
 // El canal de un contacto viene en `channel`; el de una conversacion se
 // deduce de la coleccion en la que esta. Un solo repartidor sirve para las dos.
 function canalDe(x) {
     if (x && x.channel !== undefined) return x.channel || null;
-    return x && x.collection === 'wa_chats_web' ? 'web' : 'whatsapp';
+    return x ? channelOf(x.collection) : 'whatsapp';
 }
 
 function porCanal(lista, ch) {
@@ -5850,6 +5916,7 @@ function updateArchivedFilterCounts() {
     set('arn-all', all.length);
     set('arn-whatsapp', porCanal(all, 'whatsapp').length);
     set('arn-web', porCanal(all, 'web').length);
+    set('arn-instagram', porCanal(all, 'instagram').length);
 }
 
 function setContactChannel(el) {
@@ -5864,6 +5931,7 @@ function updateContactFilterCounts() {
     set('chn-all', contactsList ? contactsList.length : 0);
     set('chn-whatsapp', contactsByChannel('whatsapp').length);
     set('chn-web', contactsByChannel('web').length);
+    set('chn-instagram', contactsByChannel('instagram').length);
 
     // El chip de "sin canal" solo estorba si no hay ninguno.
     const sin = contactsByChannel('none').length;
@@ -5926,6 +5994,7 @@ async function renderContacts(opts = {}) {
     if (!shown.length) {
         const donde = contactChannel === 'whatsapp' ? ' de WhatsApp'
                     : contactChannel === 'web' ? ' del chat web'
+                    : contactChannel === 'instagram' ? ' de Instagram'
                     : contactChannel === 'none' ? ' sin canal'
                     : '';
         list.innerHTML = '<div class="loading"><p>' + (q
@@ -5935,18 +6004,19 @@ async function renderContacts(opts = {}) {
     }
 
     list.innerHTML = shown.map((c, i) => {
-        const isWeb = c.channel === 'web';
         // Sin canal conocido no se puede afirmar que sea WhatsApp.
-        const [chipCls, chipTxt] = isWeb ? ['web', 'Web']
+        const [chipCls, chipTxt] = c.channel === 'web' ? ['web', 'Web']
+                                 : c.channel === 'instagram' ? ['ig', 'IG']
                                  : c.channel === 'whatsapp' ? ['wa', 'WA']
                                  : ['none', '—'];
+        const avatarCls = c.channel === 'web' ? 'web' : c.channel === 'instagram' ? 'instagram' : '';
         const extras = [];
         if (c.chat) extras.push(c.chat.messageCount + ' mensajes');
         if (c.mediaCount) extras.push(c.mediaCount + (c.mediaCount === 1 ? ' archivo' : ' archivos'));
         return `
         <div class="session-item ${currentContact === c.id ? 'active' : ''}" data-contact="${c.id}"
              style="animation-delay:${Math.min(i * 22, 400)}ms" onclick="openContact('${c.id}')">
-            <div class="session-avatar ${isWeb ? 'web' : ''}">${escapeHtml(getInitials(c.name || c.phoneNumber || c.phone))}</div>
+            <div class="session-avatar ${avatarCls}">${escapeHtml(getInitials(c.name || c.phoneNumber || c.phone))}</div>
             <div class="session-info">
                 <div class="session-name">${escapeHtml(c.name || 'Sin nombre')}</div>
                 <div class="session-contact">${escapeHtml(contactSubtitle(c))}</div>
@@ -5976,7 +6046,8 @@ function openContact(id) {
     area.classList.add('has-contact');
     document.body.classList.add('viewing-chat');
 
-    const isWeb = c.channel === 'web';
+    const avatarCls = c.channel === 'web' ? 'web' : c.channel === 'instagram' ? 'instagram' : '';
+    const chipCls = c.channel === 'web' ? 'web' : c.channel === 'instagram' ? 'ig' : 'wa';
     const wa = c.phoneNumber ? c.phoneNumber.replace(/^57/, '') : null;
     const campo = (k, v, cls) => `
         <div class="contact-field">
@@ -5990,11 +6061,11 @@ function openContact(id) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg>
             </button>
-            <div class="session-avatar ${isWeb ? 'web' : ''}">${escapeHtml(getInitials(c.name || c.phoneNumber || c.phone))}</div>
+            <div class="session-avatar ${avatarCls}">${escapeHtml(getInitials(c.name || c.phoneNumber || c.phone))}</div>
             <div>
                 <h2>${escapeHtml(c.name || 'Sin nombre')}</h2>
                 <div class="sub">
-                    <span class="row-chip ${isWeb ? 'web' : 'wa'}">${isWeb ? 'Chat Web' : 'WhatsApp'}</span>
+                    <span class="row-chip ${chipCls}">${escapeHtml(contactChannelLabel(c))}</span>
                     <span>${c.lastSeen ? 'Último mensaje ' + escapeHtml(formatFullDate(c.lastSeen))
                                        : 'Sin actividad registrada'}</span>
                 </div>
@@ -6009,7 +6080,7 @@ function openContact(id) {
             ${campo('Correo', c.email
                 ? `<a href="mailto:${escapeAttr(c.email)}">${escapeHtml(c.email)}</a>`
                 : '')}
-            ${campo('Usuario WhatsApp', c.username ? '@' + escapeHtml(c.username) : '')}
+            ${campo('Usuario', c.username ? '@' + escapeHtml(c.username) : '')}
             ${campo('Canal', escapeHtml(contactChannelLabel(c)))}
             ${campo('Identidad de sesión', escapeHtml(c.phone), 'mono')}
             ${campo('Registrado', escapeHtml(formatFullDate(c.createdAt)))}
@@ -6031,7 +6102,8 @@ function openContact(id) {
 
         <p class="contact-note">
             <b>Identidad de sesión</b> es la llave con la que el bot guarda la conversación
-            —${isWeb ? 'el identificador que genera el widget de la página'
+            —${c.channel === 'web' ? 'el identificador que genera el widget de la página'
+                     : c.channel === 'instagram' ? 'el igsid que manda Instagram'
                      : 'el número o el user_id que manda WhatsApp'}—, no un teléfono.
             El número real del cliente es el de <b>Celular</b>.
         </p>`;
@@ -6063,7 +6135,7 @@ async function openSession(docId, colOverride) {
     area.classList.add('has-chat');
     document.body.classList.add('viewing-chat');
 
-    const isWeb = col === 'wa_chats_web';
+    const ch = channelOf(col);
     const thread = document.getElementById('thread');
     thread.innerHTML = '<div class="loading"><div class="spinner"></div><p>Cargando conversación…</p></div>';
     document.getElementById('jumpBtn').classList.remove('show');
@@ -6076,12 +6148,12 @@ async function openSession(docId, colOverride) {
         const contactName = data.name;
         const sessionId = data.sessionId;
         const info = { name: contactName, sessionId, username: data.username };
-        const displayName = sessionLabel(info, isWeb);
-        const handle = contactIdentifier(info, isWeb);
+        const displayName = sessionLabel(info, ch);
+        const handle = contactIdentifier(info, ch);
 
         const avatar = document.getElementById('chatAvatar');
         avatar.textContent = getInitials(contactName || sessionId);
-        avatar.className = 'session-avatar' + (isWeb ? ' web' : '');
+        avatar.className = 'session-avatar' + (ch === 'web' ? ' web' : ch === 'instagram' ? ' instagram' : '');
         document.getElementById('chatName').textContent = displayName;
 
         const chips = [];
@@ -6099,7 +6171,7 @@ async function openSession(docId, colOverride) {
             .map(([cls, text]) => `<span class="meta-chip ${cls}">${escapeHtml(text)}</span>`)
             .join('');
 
-        const userLabel = contactName || (isWeb ? 'Visitante' : (handle || 'Cliente'));
+        const userLabel = contactName || (ch === 'web' ? 'Visitante' : (handle || 'Cliente'));
         const media = data.media || [];
         let mediaIdx = 0;
 
@@ -6383,7 +6455,8 @@ function renderCurrentView(opts = {}) {
         search.placeholder = 'Buscar en archivados';
         renderArchived(opts);
     } else {
-        label.textContent = currentCollection === 'wa_chats_web' ? 'Chat Web' : 'WhatsApp';
+        label.textContent = currentCollection === 'wa_chats_web' ? 'Chat Web'
+            : currentCollection === 'wa_chats_instagram' ? 'Instagram' : 'WhatsApp';
         search.placeholder = 'Buscar en las conversaciones';
         renderSessions(opts);
     }
@@ -6452,7 +6525,7 @@ function handleSearch(q) {
                 grouped[m.id].count++;
             });
 
-            const isWeb = currentCollection === 'wa_chats_web';
+            const ch = channelOf(currentCollection);
             list.innerHTML = Object.entries(grouped).map(([docId, info], i) => {
                 // El nombre del contacto solo esta en /api/sessions; lo tomamos
                 // del cache para no mostrar el numero crudo en la busqueda.
@@ -6463,7 +6536,7 @@ function handleSearch(q) {
                     name: cached.name || null,
                     username: cached.username || null
                 };
-                return sessionCard(s, isWeb, i, {
+                return sessionCard(s, ch, i, {
                     hideDate: true,
                     preview: highlight(info.preview, q),
                     badge: `<div class="session-count">${info.count} ${info.count === 1 ? 'coincidencia' : 'coincidencias'}</div>`
@@ -6740,7 +6813,7 @@ function revisarNovedades() {
 function anunciar(nuevos) {
     const hayConversacionNueva = nuevos.some(x => x.esNueva);
     const uno = nuevos.length === 1 ? nuevos[0].s : null;
-    const quien = uno ? sessionLabel(uno, uno.collection === 'wa_chats_web') : null;
+    const quien = uno ? sessionLabel(uno, channelOf(uno.collection)) : null;
     const texto = uno
         ? (nuevos[0].esNueva ? 'Nueva conversación · ' + quien : quien + ' escribió')
         : nuevos.length + ' conversaciones con mensajes nuevos';
@@ -6878,7 +6951,7 @@ function sessionsSignature() {
 }
 
 function totalPending() {
-    return channelUnread('wa_chats') + channelUnread('wa_chats_web');
+    return channelUnread('wa_chats') + channelUnread('wa_chats_web') + channelUnread('wa_chats_instagram');
 }
 
 async function refreshSessions(opts = {}) {
@@ -6892,15 +6965,16 @@ async function refreshSessions(opts = {}) {
     const pendingBefore = totalPending();
 
     try {
-        const [wa, web] = await Promise.all([
+        const [wa, web, ig] = await Promise.all([
             fetchAPI('sessions', { collection: 'wa_chats' }),
-            fetchAPI('sessions', { collection: 'wa_chats_web' })
+            fetchAPI('sessions', { collection: 'wa_chats_web' }),
+            fetchAPI('sessions', { collection: 'wa_chats_instagram' })
         ]);
         // Un tropiezo de Mongo devuelve {error} con status 500. Conservar lo
         // que ya esta en pantalla y reintentar en 5 minutos es mejor que
         // vaciar la lista o dejar el estado corrupto.
-        if (!Array.isArray(wa) || !Array.isArray(web)) return;
-        sessionsByCol = { wa_chats: wa, wa_chats_web: web };
+        if (!Array.isArray(wa) || !Array.isArray(web) || !Array.isArray(ig)) return;
+        sessionsByCol = { wa_chats: wa, wa_chats_web: web, wa_chats_instagram: ig };
 
         // Con una busqueda en pantalla, repintar borraria los resultados:
         // solo se actualizan los contadores.
