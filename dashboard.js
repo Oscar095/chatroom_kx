@@ -267,12 +267,14 @@ function resumen({ chats = [], etapas = [], dias = 90, desde: d0, hasta: h0, aho
         for (const c of chats) {
             if (!enVentana(aMs(c.startedAt))) continue;
             const k = dia(aMs(c.startedAt));
-            if (!buckets[k]) buckets[k] = { dia: k, wa: 0, web: 0 };
-            buckets[k][c.collection === 'wa_chats_web' ? 'web' : 'wa']++;
+            if (!buckets[k]) buckets[k] = { dia: k, wa: 0, web: 0, ig: 0 };
+            const campo = c.collection === 'wa_chats_web' ? 'web'
+                : c.collection === 'wa_chats_instagram' ? 'ig' : 'wa';
+            buckets[k][campo]++;
         }
         for (let t = dias0.getTime(); rango ? t < hasta : t <= ahora; t += MS_DIA) {
             const k = dia(t);
-            serie.push(buckets[k] || { dia: k, wa: 0, web: 0 });
+            serie.push(buckets[k] || { dia: k, wa: 0, web: 0, ig: 0 });
         }
     }
 
@@ -358,8 +360,9 @@ function resumen({ chats = [], etapas = [], dias = 90, desde: d0, hasta: h0, aho
             total: leads.length,
             anterior: leadsAntes.length,
             variacion: variacion(leads.length, leadsAntes.length),
-            whatsapp: leads.filter(c => c.collection !== 'wa_chats_web').length,
-            web: leads.filter(c => c.collection === 'wa_chats_web').length
+            whatsapp: leads.filter(c => c.collection === 'wa_chats').length,
+            web: leads.filter(c => c.collection === 'wa_chats_web').length,
+            instagram: leads.filter(c => c.collection === 'wa_chats_instagram').length
         },
         conversion: {
             // Despachados y desistidos DEL PERIODO, por la fecha del cierre.

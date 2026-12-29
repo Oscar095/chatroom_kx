@@ -169,9 +169,17 @@ async function loadMedia(sessionId) {
 // Las únicas colecciones de chat que las rutas aceptan. Sin esta lista, el
 // parámetro ?collection= dejaría leer cualquier colección de la base — entre
 // ellas wa_media, que devolvería los base64 completos.
-const CHAT_COLLECTIONS = ['wa_chats', 'wa_chats_web'];
+const CHAT_COLLECTIONS = ['wa_chats', 'wa_chats_web', 'wa_chats_instagram'];
 function chatCollection(name) {
     return CHAT_COLLECTIONS.includes(name) ? name : CHAT_COLLECTIONS[0];
+}
+
+// El canal es sinonimo de la coleccion en la que vive la conversacion (ver
+// CHAT_COLLECTIONS). Un solo repartidor para no repetir el mapeo en cada ruta.
+function canalDeColeccion(col) {
+    if (col === 'wa_chats_web') return 'web';
+    if (col === 'wa_chats_instagram') return 'instagram';
+    return 'whatsapp';
 }
 
 /* --- Pipeline ----------------------------------------------------------
@@ -669,8 +677,7 @@ app.get('/api/contacts/list', auth.conModulo('contactos'), async (req, res) => {
                 businessPhone: d.businessPhone || null,
                 // Los contactos guardados antes de que existiera `channel` no
                 // lo traen; se deduce de en qué colección está su conversación.
-                channel: d.channel ||
-                    (chat ? (chat.collection === 'wa_chats_web' ? 'web' : 'whatsapp') : null),
+                channel: d.channel || (chat ? canalDeColeccion(chat.collection) : null),
                 lastSeen: d.lastSeen || null,
                 createdAt: d._id.getTimestamp().toISOString(),
                 chat,
